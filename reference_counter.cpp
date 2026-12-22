@@ -3,19 +3,24 @@
 namespace lab {
 
 ReferenceCounter::ReferenceCounter() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    count_ = 0;
 }
 
 void ReferenceCounter::retain() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    count_++;
 }
 
 bool ReferenceCounter::release() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    if (count_) return !(--count_);
+    return false;
 }
 
 std::size_t ReferenceCounter::count() const noexcept {
-    RC_TODO();
+    // RC_TODO();
+    return count_;
 }
 
 
