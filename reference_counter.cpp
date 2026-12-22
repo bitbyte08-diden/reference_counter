@@ -30,19 +30,25 @@ std::size_t ReferenceCounter::count() const noexcept {
 
 
 AtomicReferenceCounter::AtomicReferenceCounter() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    count_ = 0;
 }
 
 void AtomicReferenceCounter::retain() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    count_ += 1;
 }
 
 bool AtomicReferenceCounter::release() noexcept {
-    RC_TODO();
+    // RC_TODO();
+    auto count = count_.load(std::memory_order_relaxed);
+    while (count && !count_.compare_exchange_strong(count, count-1, std::memory_order_acq_rel, std::memory_order_relaxed)) {}
+    return count == 1;
 }
 
 std::size_t AtomicReferenceCounter::count() const noexcept {
-    RC_TODO();
+    // RC_TODO();
+    return count_;
 }
 
 }  // namespace lab
