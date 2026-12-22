@@ -4,22 +4,27 @@ namespace lab {
 
 ReferenceCounter::ReferenceCounter() noexcept {
     // RC_TODO();
+    // 소유자 수를 0으로 초기화합니다.
     count_ = 0;
 }
 
 void ReferenceCounter::retain() noexcept {
     // RC_TODO();
+    // 소유자 수를 1 증가시킵니다.
     count_++;
 }
 
 bool ReferenceCounter::release() noexcept {
     // RC_TODO();
-    if (count_) return !(--count_);
+    // 소유자 수가 1 이상이라면
+    if (count_) return !(--count_); // 소유자 수를 1 감소시킵니다. ( 1에서 0으로 줄어들면 참을 반환 )
+    // 소유자 수가 0이라면 0을 유지합니다.
     return false;
 }
 
 std::size_t ReferenceCounter::count() const noexcept {
     // RC_TODO();
+    // 소유자 수를 상수로 반환합니다.
     return count_;
 }
 
