@@ -57,7 +57,8 @@ template <typename T, typename Counter>
 class BasicRc {
 public:
     BasicRc() noexcept {
-        RC_TODO();
+        // RC_TODO();
+        m_block = nullptr;
     }
 
     explicit BasicRc([[maybe_unused]] T* ptr) {
