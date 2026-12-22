@@ -17,7 +17,7 @@ void ReferenceCounter::retain() noexcept {
 bool ReferenceCounter::release() noexcept {
     // RC_TODO();
     // 소유자 수가 1 이상이라면
-    if (count_) return !(--count_); // 소유자 수를 1 감소시킵니다. ( 1에서 0으로 줄어들면 참을 반환 )
+    if (count_) return !--count_; // 소유자 수를 1 감소시킵니다. ( 1에서 0으로 줄어들면 참을 반환 )
     // 소유자 수가 0이라면 0을 유지합니다.
     return false;
 }
@@ -31,24 +31,33 @@ std::size_t ReferenceCounter::count() const noexcept {
 
 AtomicReferenceCounter::AtomicReferenceCounter() noexcept {
     // RC_TODO();
+    // 원자 카운터를 0으로 초기화합니다.
     count_ = 0;
 }
 
 void AtomicReferenceCounter::retain() noexcept {
     // RC_TODO();
+    // 원자 카운터를 1 증가 시킵니다. ( 이때 원자성 보장을 위해 += 연산자를 사용합니다.  fetch_add() 도 가능합니다. )
     count_ += 1;
 }
 
 bool AtomicReferenceCounter::release() noexcept {
     // RC_TODO();
+    // 초기 기준이 되는 count를 약한 order로 받아옵니다.
     auto count = count_.load(std::memory_order_relaxed);
-    while (count && !count_.compare_exchange_strong(count, count-1, std::memory_order_acq_rel, std::memory_order_relaxed)) {}
+    // count가 count-1을 만족할 때 까지 compare_exchange_weak을 반복합니다. 성공하면 true, 실패하면 false를 반환 후 count를 다시 받아옵니다.
+    // 마지막에 실패한 이후 count가 0이라면 중단합니다.
+    // compare_exchange_strong도 가능합니다. 하지만 다시 계산하는 비용이 검증 비용보다 저렴하기 때문에 compare_exchange_weak를 사용합니다.
+    while (count && !count_.compare_exchange_weak(count, count-1, std::memory_order_acq_rel, std::memory_order_relaxed)) {}
+    // 성공하면 count를 받아오지 않기 때문에 ( 무조건 성공한 연산의 이전 값 ) count가 1이라면 count_ 가 0임을 보장할 수 있습니다.
+    // 따라서 다음과 같은 조건으로 반환합니다.
     return count == 1;
 }
 
 std::size_t AtomicReferenceCounter::count() const noexcept {
     // RC_TODO();
-    return count_;
+    // 원자 카운터의 현재 값을 반환합니다.
+    return count_.load(std::memory_order_relaxed);
 }
 
 }  // namespace lab
