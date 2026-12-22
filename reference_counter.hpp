@@ -58,11 +58,22 @@ class BasicRc {
 public:
     BasicRc() noexcept {
         // RC_TODO();
+        // 빈 핸들을 만듭니다. ( nullptr )
         m_block = nullptr;
     }
 
     explicit BasicRc([[maybe_unused]] T* ptr) {
-        RC_TODO();
+        // RC_TODO();
+        // ptr이 유효한 메모리를 가리킨다면
+        if (ptr) {
+            // ptr을 소유하는 ControlBlock을 생성합니다.
+            m_block = new ControlBlock {
+                ptr,
+                Counter()
+            };
+            // 이때 소유자 수는 1입니다.
+            m_block->refs.retain();
+        } else BasicRc(); // ptr이 nullptr이라면 빈 핸들을 만듭니다. ( 이때는 기본 생성자를 호출합니다. )
     }
 
     ~BasicRc() noexcept {
